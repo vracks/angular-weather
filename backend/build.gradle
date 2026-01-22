@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.1'
+    id 'io.spring.dependency-management' version '1.1.4'
+}
+
+java {
+    sourceCompatibility = '17'
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Task to copy frontend build to static resources
+task copyFrontend(type: Copy) {
+    dependsOn ':frontend:buildProd'
+    from "${project(':frontend').projectDir}/dist/frontend/browser"
+    into "${buildDir}/resources/main/static"
+}
+
+// Make bootJar depend on frontend build
+tasks.named('processResources') {
+    dependsOn copyFrontend
+}

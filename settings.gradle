@@ -1,0 +1,4 @@
+rootProject.name = 'angular-weather'
+
+include 'backend'
+include 'frontend'

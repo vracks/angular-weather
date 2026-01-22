@@ -1,0 +1,41 @@
+plugins {
+    id 'base'
+    id 'com.github.node-gradle.node' version '7.0.1'
+}
+
+node {
+    version = '20.11.0'
+    npmVersion = '10.2.4'
+    download = true
+    workDir = file("${project.projectDir}/.gradle/nodejs")
+    npmWorkDir = file("${project.projectDir}/.gradle/npm")
+}
+
+task installDependencies(type: NpmTask) {
+    description = 'Install Node dependencies'
+    args = ['install']
+}
+
+task buildProd(type: NpmTask) {
+    description = 'Build Angular app for production'
+    dependsOn installDependencies
+    args = ['run', 'build', '--', '--configuration=production']
+}
+
+task serve(type: NpmTask) {
+    description = 'Run Angular dev server'
+    dependsOn installDependencies
+    args = ['start']
+}
+
+task test(type: NpmTask) {
+    description = 'Run Angular tests'
+    dependsOn installDependencies
+    args = ['test']
+}
+
+clean {
+    delete 'dist'
+    delete 'node_modules'
+    delete '.angular'
+}
